@@ -11,38 +11,45 @@
 #     payments.find { it.id == id }
 
 from dataclasses import dataclass
+from enum import Enum
+
+
+class Status(Enum):
+    APPROVED = "approved"
+    PENDING = "pending"
+    REJECTED = "rejected"
 
 
 @dataclass
 class Payment:
     id: str
-    fee: float | None
-    amount: float
-    status: str
+    fee: int | None
+    amount: int
+    status: Status
 
 
 def ids_by_status(
-    payments: list[Payment], status: str, min_amount: float = 0
+    payments: list[Payment], status: Status, *, min_amount: float = 0
 ) -> list[str]:
     return [
         item.id
         for item in payments
-        if item.status == status and item.amount > min_amount
+        if item.status == status and item.amount >= min_amount
     ]
 
 
-def total_by_status(payments: list[Payment]) -> dict[str, float]:
+def total_by_status(payments: list[Payment]) -> dict[str, int]:
     totals = {}
     for item in payments:
-        totals[item.status] = totals.get(item.status, 0) + item.amount
+        totals[item.status.name] = totals.get(item.status.name, 0) + item.amount
     return totals
 
 
-def total_fees(payments: list[Payment], default_fee: float = 10) -> float:
-    return sum(getFee(item, default_fee) for item in payments)
+def total_fees(payments: list[Payment], *, default_fee: int = 10) -> int:
+    return sum(get_fee(item, default_fee) for item in payments)
 
 
-def getFee(item: Payment, default_fee: float) -> float:
+def get_fee(item: Payment, default_fee: int) -> int:
     fee = default_fee if item.fee is None else item.fee
     return fee
 
@@ -54,14 +61,16 @@ def find_payment(payments: list[Payment], id: str) -> Payment | None:
     return None
 
 
-def dict_to_list(list_item: list[dict]) -> list[Payment]:
-    items = []
-    for item in list_item:
-        payment = Payment(
-            id=item["id"], amount=item["amount"], status=item["status"], fee=item["fee"]
+def parse_payments(list_item: list[dict]) -> list[Payment]:
+    return [
+        Payment(
+            id=item["id"],
+            amount=item["amount"],
+            status=Status(item["status"]),
+            fee=item["fee"],
         )
-        items.append(payment)
-    return items
+        for item in list_item
+    ]
 
 
 payments_raw = [
@@ -71,11 +80,17 @@ payments_raw = [
     {"id": "P4", "amount": 120, "status": "rejected", "fee": None},
 ]
 
-payments = dict_to_list(payments_raw)
 
-print(ids_by_status(payments, "approved"))
-print(ids_by_status(payments, "approved", min_amount=400))
-print(total_by_status(payments))
-print(total_fees(payments))
-print(total_fees(payments, default_fee=20))
-print(find_payment(payments, "P9"))
+def main() -> None:
+    payments = parse_payments(payments_raw)
+
+    print(ids_by_status(payments, Status("approved")))
+    print(ids_by_status(payments, Status("approved"), min_amount=400))
+    print(total_by_status(payments))
+    print(total_fees(payments))
+    print(total_fees(payments, default_fee=20))
+    print(find_payment(payments, "P9"))
+
+
+if __name__ == "__main__":
+    main()
