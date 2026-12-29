@@ -23,6 +23,8 @@ class Expense:
     def __post_init__(self) -> None:
         if not self.id.strip():
             raise InvalidExpenseError("id must not be blank")
+        if not isinstance(self.amount, int):
+            raise InvalidExpenseError(f"amount must be int, got {self.amount!r}")
         if self.amount <= 0:
             raise InvalidExpenseError("amount must be positive")
         if self.spent_on > date.today():

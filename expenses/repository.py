@@ -18,13 +18,13 @@ class InMemoryExpenseRepository:
     def __init__(self) -> None:  # constructor
         self._items: dict[str, Expense] = {}  # one dict per object
 
-    def add(self, tx: Expense) -> None:
-        self._items[tx.id] = tx
+    def add(self, expense: Expense) -> None:
+        self._items[expense.id] = expense
 
-    def get(self, tx_id: str) -> Expense:
-        if tx_id not in self._items:
-            raise ExpenseNotFoundError(tx_id)
-        return self._items[tx_id]
+    def get(self, expense_id: str) -> Expense:
+        if expense_id not in self._items:
+            raise ExpenseNotFoundError(expense_id)
+        return self._items[expense_id]
 
     def list_all(self) -> list[Expense]:
         return list(self._items.values())
