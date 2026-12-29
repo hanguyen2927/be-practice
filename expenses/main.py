@@ -32,6 +32,11 @@ def main() -> None:
         print(e, "| cause:", type(e.__cause__).__name__)
 
     try:
+        parse_expense({**raw, "id": "E6", "spent_on": "28/12/2026"})
+    except InvalidExpenseError as e:
+        print(e)
+
+    try:
         repo.get("E9")
     except ExpenseNotFoundError as e:
         print(e, "| id:", e.expense_id)
