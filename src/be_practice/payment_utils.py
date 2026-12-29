@@ -29,7 +29,7 @@ class Payment:
 
 
 def ids_by_status(
-    payments: list[Payment], status: Status, *, min_amount: float = 0
+    payments: list[Payment], status: Status, *, min_amount: int = 0
 ) -> list[str]:
     return [
         item.id
@@ -41,7 +41,7 @@ def ids_by_status(
 def total_by_status(payments: list[Payment]) -> dict[str, int]:
     totals = {}
     for item in payments:
-        totals[item.status.name] = totals.get(item.status.name, 0) + item.amount
+        totals[item.status.value] = totals.get(item.status.value, 0) + item.amount
     return totals
 
 
@@ -50,8 +50,7 @@ def total_fees(payments: list[Payment], *, default_fee: int = 10) -> int:
 
 
 def get_fee(item: Payment, default_fee: int) -> int:
-    fee = default_fee if item.fee is None else item.fee
-    return fee
+    return default_fee if item.fee is None else item.fee
 
 
 def find_payment(payments: list[Payment], id: str) -> Payment | None:
@@ -84,8 +83,8 @@ payments_raw = [
 def main() -> None:
     payments = parse_payments(payments_raw)
 
-    print(ids_by_status(payments, Status("approved")))
-    print(ids_by_status(payments, Status("approved"), min_amount=400))
+    print(ids_by_status(payments, Status.APPROVED))
+    print(ids_by_status(payments, Status.APPROVED, min_amount=400))
     print(total_by_status(payments))
     print(total_fees(payments))
     print(total_fees(payments, default_fee=20))
