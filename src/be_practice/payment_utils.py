@@ -1,15 +1,3 @@
-# fun idsByStatus(payments: List<Payment>, status: String, minAmount: Long = 0): List<String> =
-#     payments.filter { it.status == status && it.amount >= minAmount }.map { it.id }
-
-# fun totalByStatus(payments: List<Payment>): Map<String, Long> =
-#     payments.groupBy { it.status }.mapValues { (_, items) -> items.sumOf { it.amount } }
-
-# fun totalFees(payments: List<Payment>, defaultFee: Long = 10): Long =
-#     payments.sumOf { it.fee ?: defaultFee }
-
-# fun findPayment(payments: List<Payment>, id: String): Payment? =
-#     payments.find { it.id == id }
-
 from dataclasses import dataclass
 from enum import Enum
 
